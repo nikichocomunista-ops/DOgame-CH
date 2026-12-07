@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOgame.CH</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg: #070304;
+      --surface: #140609;
+      --surface-2: #1f090e;
+      --crimson: #b91c1c;
+      --crimson-hot: #ef233c;
+      --gold: #eab308;
+      --ink: #fdf2f4;
+      --ink-dim: #b48a92;
+      --line: rgba(239, 35, 60, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% -10%, #330710 0%, var(--bg) 68%);
+      color: var(--ink);
+      padding: 14px;
+    }
+
+    .shell {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .brand-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--crimson-hot);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--ink-dim);
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(239, 35, 60, 0.14);
+      border: 1px solid var(--line);
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .section-heading {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--crimson-hot);
+      margin-bottom: 12px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--ink-dim);
+      margin-bottom: 6px;
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #0b0305;
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, var(--crimson-hot), var(--crimson));
+      color: #fff;
+    }
+
+    .btn-dark {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .btn-amber {
+      background: var(--gold);
+      color: #181000;
+    }
+
+    .roster {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .roster-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--ink-dim);
+    }
+
+    .tag.ok {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+    }
+
+    .match-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .counters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .counter-box {
+      background: #0d0305;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+
+    .counter-val {
+      margin-top: 4px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--crimson-hot);
+    }
+
+    .seats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 620px) {
+      .seats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .seat {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .seat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .cup-box {
+      position: relative;
+      min-height: 108px;
+      border-radius: 12px;
+      background: #090204;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .dice-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .die-pip {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #fff;
+      color: #140407;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .die-pip.struck {
+      opacity: 0.3;
+      text-decoration: line-through;
+      background: #7f5d63;
+    }
+
+    .lid {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #68091a 0%, #240308 100%);
+      border-top: 3px solid var(--crimson-hot);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.84rem;
+      letter-spacing: 0.05em;
+      color: #ffe0e6;
+      transition: transform 0.28s ease, opacity 0.25s ease;
+    }
+
+    .lid.open {
+      transform: translateY(-105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .turn-box {
+      background: #0f0407;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hand-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .hand-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .playing-card {
+      width: 88px;
+      min-height: 120px;
+      border-radius: 11px;
+      padding: 8px;
+      background: linear-gradient(160deg, #fff9fa 0%, #f1dce0 100%);
+      color: #190508;
+      border: 2px solid var(--crimson);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .playing-card.crimson-text {
+      color: #b91c1c;
+    }
+
+    .pc-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 0.92rem;
+    }
+
+    .pc-center {
+      text-align: center;
+      font-size: 1.38rem;
+      font-weight: 900;
+    }
+
+    .pc-foot {
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .feed {
+      margin-top: 12px;
+      background: #090204;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      color: #f6d4da;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .dialog {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 2px solid var(--crimson-hot);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .dialog-banner {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .dialog-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--crimson-hot);
+    }
+
+    .dialog-copy {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .dialog-copy strong {
+      color: #fda4af;
+    }
+
+    .option-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <div class="brand-title">DOgame.CH</div>
+        <div class="brand-sub">Dados do Orgulho — Blefe, Copos e Realeza</div>
+      </div>
+      <div class="badge" id="status-badge">Pronto</div>
+    </header>
+
+    <main id="view-home" class="card-panel">
+      <div class="section-heading">Nova Sessão</div>
+      <div class="two-col">
+        <div>
+          <label class="field-label" for="player-name">Seu nome</label>
+          <input class="input" id="player-name" type="text" maxlength="18" placeholder="Ex: Arthur" />
+        </div>
+        <div>
+          <label class="field-label" for="bot-level">Dificuldade do Bot</label>
+          <select class="select" id="bot-level">
+            <option value="easy">Fácil</option>
+            <option value="medium" selected>Médio</option>
+            <option value="hard">Difícil</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-red" id="create-online-btn" type="button">Criar Sala Online</button>
+        <button class="btn btn-dark" id="start-bot-btn" type="button">Jogar vs Bot</button>
+      </div>
+      <p style="margin-top: 12px; font-size: 0.78rem; color: var(--ink-dim);">
+        Vence quem reunir 10, J, Q, K e A do mesmo naipe na mão. Limite de 6 cartas. Mãos ocultas entre jogadores.
+      </p>
+    </main>
+
+    <section id="view-lobby" class="card-panel" style="display: none;">
+      <div class="section-heading">Sala de Espera</div>
+      <div class="two-col">
+        <div>
+          <label class="field-label" for="lobby-player-name">Seu nome</label>
+          <input class="input" id="lobby-player-name" type="text" maxlength="18" />
+        </div>
+        <div>
+          <label class="field-label" for="invite-url">Link da sala</label>
+          <div style="display: flex; gap: 8px;">
+            <input class="input" id="invite-url" type="text" readonly />
+            <button class="btn btn-dark" id="copy-url-btn" type="button">Copiar</button>
+          </div>
+        </div>
+      </div>
+      <div class="roster" id="roster-list"></div>
+      <div class="actions">
+        <button class="btn btn-dark" id="ready-btn" type="button">Ficar Pronto</button>
+        <button class="btn btn-amber" id="begin-match-btn" type="button" disabled>Iniciar Partida</button>
+        <button class="btn btn-dark" id="exit-lobby-btn" type="button">Sair da Sala</button>
+      </div>
+    </section>
+
+    <section id="view-match" class="card-panel" style="display: none;">
+      <div class="match-bar">
+        <div>
+          <strong id="match-round">Rodada 1</strong> • <span id="match-stage">Turno</span>
+        </div>
+        <button class="btn btn-dark" id="exit-match-btn" type="button">Sair</button>
+      </div>
+
+      <div class="counters">
+        <div class="counter-box">
+          <div>Monte Jogador 1</div>
+          <div class="counter-val" id="deck-n1">0</div>
+        </div>
+        <div class="counter-box">
+          <div>Carta na Mesa</div>
+          <div class="counter-val" id="table-card">—</div>
+        </div>
+        <div class="counter-box">
+          <div>Monte Jogador 2</div>
+          <div class="counter-val" id="deck-n2">0</div>
+        </div>
+      </div>
+
+      <div class="seats">
+        <div class="seat">
+          <div class="seat-top">
+            <strong id="seat-name-1">Jogador 1</strong>
+            <span id="seat-hand-count-1">Cartas: 2</span>
+          </div>
+          <div class="cup-box">
+            <div class="dice-strip" id="dice-strip-1"></div>
+            <div style="font-size: 0.76rem; color: var(--ink-dim);" id="sum-readout-1">Soma: ?</div>
+            <div class="lid" id="lid-1">COPO COBERTO</div>
+          </div>
+        </div>
+
+        <div class="seat">
+          <div class="seat-top">
+            <strong id="seat-name-2">Jogador 2</strong>
+            <span id="seat-hand-count-2">Cartas: 2</span>
+          </div>
+          <div class="cup-box">
+            <div class="dice-strip" id="dice-strip-2"></div>
+            <div style="font-size: 0.76rem; color: var(--ink-dim);" id="sum-readout-2">Soma: ?</div>
+            <div class="lid" id="lid-2">COPO COBERTO</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="turn-box">
+        <div id="turn-attack" style="display: none;">
+          <label class="field-label" for="claim-sum">Declare a soma dos seus 6 dados (você pode blefar)</label>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <input class="input" id="claim-sum" type="text" style="max-width: 130px;" placeholder="Ex: 22" />
+            <button class="btn btn-red" id="send-claim-btn" type="button">Declarar Soma</button>
+          </div>
+        </div>
+
+        <div id="turn-defend" style="display: none;">
+          <div id="claim-banner" style="font-weight: 700; color: #fda4af; margin-bottom: 8px;"></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button class="btn btn-red" id="open-cups-btn" type="button">Manter e Abrir Copos</button>
+            <button class="btn btn-dark" id="fold-btn" type="button">Desistir</button>
+          </div>
+        </div>
+
+        <div id="turn-next" style="display: none;">
+          <button class="btn btn-amber" id="next-round-btn" type="button">Próxima Rodada</button>
+        </div>
+      </div>
+
+      <div class="hand-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong>Sua Mão</strong>
+          <span style="font-size: 0.78rem; color: var(--ink-dim);" id="hand-counter">0/6 cartas</span>
+        </div>
+        <div class="hand-grid" id="hand-grid"></div>
+      </div>
+
+      <div class="feed" id="match-feed"></div>
+    </section>
+  </div>
+
+  <div class="overlay" id="card-overlay">
+    <div class="dialog">
+      <div class="dialog-banner">
+        <div class="dialog-title" id="overlay-card-title">A ♠</div>
+        <div style="font-size: 0.78rem; color: var(--ink-dim);" id="overlay-card-suit">Espadas</div>
+      </div>
+      <div class="dialog-copy">
+        <strong>Efeito:</strong>
+        <p id="overlay-card-effect"></p>
+      </div>
+      <div class="dialog-copy">
+        <strong>Naipe:</strong>
+        <p id="overlay-card-bonus"></p>
+      </div>
+      <div class="actions" style="justify-content: flex-end;">
+        <button class="btn btn-dark" id="close-card-overlay-btn" type="button">Fechar</button>
+        <button class="btn btn-red" id="confirm-card-btn" type="button">Jogar Carta</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="choice-overlay">
+    <div class="dialog">
+      <div class="section-heading" id="choice-title">Escolha</div>
+      <p style="font-size: 0.88rem; line-height: 1.4;" id="choice-desc"></p>
+      <div class="option-list" id="choice-buttons"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const SUITS = [
+        { id: "spades", sym: "♠", label: "Espadas", red: false, bonus: "Se vencer o duelo, o oponente perde 1 carta aleatória para o seu monte." },
+        { id: "hearts", sym: "♥", label: "Copas", red: true, bonus: "Se perder o duelo, você não perde carta nesta rodada." },
+        { id: "diamonds", sym: "♦", label: "Ouros", red: true, bonus: "Se vencer o duelo, puxa 1 carta aleatória da mão do oponente." }
+      ];
+
+      const RANKS = [
+        { id: "10", text: "10", desc: "Anula o efeito da carta jogada pelo oponente nesta rodada." },
+        { id: "J", text: "J", desc: "Troca e re-rola 1 dado seu com 1 dado do oponente." },
+        { id: "Q", text: "Q", desc: "Espia 2 dados aleatórios sob o copo do oponente." },
+        { id: "K", text: "K", desc: "Obriga o oponente a re-rolar seus 2 maiores dados." },
+        { id: "A", text: "A", desc: "Muda 1 dado seu para qualquer valor de 1 a 6." }
+      ];
+
+      const ROYAL = ["10", "J", "Q", "K", "A"];
+      const byId = (id) => document.getElementById(id);
+
+      const app = {
+        mode: "idle",
+        difficulty: "medium",
+        botTimer: null,
+        room: null,
+        peer: null,
+        conn: null,
+        seat: 1,
+        name: "",
+        roster: {
+          1: { name: "Jogador 1", ready: false },
+          2: { name: "Jogador 2", ready: false }
+        },
+        selectedCardUid: null,
+        pendingChoice: null,
+        match: null,
+        remoteView: null
+      };
+
+      function showView(name) {
+        byId("view-home").style.display = name === "home" ? "block" : "none";
+        byId("view-lobby").style.display = name === "lobby" ? "block" : "none";
+        byId("view-match").style.display = name === "match" ? "block" : "none";
+      }
+
+      function setBadge(label) {
+        byId("status-badge").textContent = label;
+      }
+
+      function randInt(max) {
+        return Math.floor(Math.random() * max);
+      }
+
+      function shuffleList(items) {
+        const out = items.slice();
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = randInt(i + 1);
+          [out[i], out[j]] = [out[j], out[i]];
+        }
+        return out;
+      }
+
+      function rollD6() {
+        return randInt(6) + 1;
+      }
+
+      function rollHandDice() {
+        return [rollD6(), rollD6(), rollD6(), rollD6(), rollD6(), rollD6()];
+      }
+
+      function buildDeck() {
+        const cards = [];
+        let serial = 1;
+        for (const s of SUITS) {
+          for (const r of RANKS) {
+            cards.push({
+              uid: `card_${serial++}_${randInt(9999)}`,
+              rank: r.id,
+              rankText: r.text,
+              suitId: s.id,
+              suitSym: s.sym,
+              suitLabel: s.label,
+              red: s.red,
+              desc: r.desc,
+              bonus: s.bonus
+            });
+          }
+        }
+        for (let k = 0; k < 2; k++) {
+          const s = SUITS[k];
+          cards.push({
+            uid: `joker_${k}_${randInt(9999)}`,
+            rank: "JOKER",
+            rankText: "COR",
+            suitId: s.id,
+            suitSym: s.sym,
+            suitLabel: s.label,
+            red: s.red,
+            desc: "Re-role quantos dados seus quiser até 2 vezes.",
+            bonus: s.bonus
+          });
+        }
+        return shuffleList(cards);
+      }
+
+      function pushFeed(entry) {
+        if (!app.match) return;
+        app.match.feed.unshift(entry);
+        if (app.match.feed.length > 50) app.match.feed.pop();
+      }
+
+      function hasRoyal(hand) {
+        if (!Array.isArray(hand)) return null;
+        for (const s of SUITS) {
+          const set = new Set(hand.filter((c) => c.suitId === s.id && c.rank !== "JOKER").map((c) => c.rank));
+          if (ROYAL.every((r) => set.has(r))) return s.label;
+        }
+        return null;
+      }
+
+      function drawToSeat(seat, qty) {
+        const m = app.match;
+        const other = seat === 1 ? 2 : 1;
+        for (let i = 0; i < qty; i++) {
+          if (m.decks[seat].length > 0) m.hands[seat].push(m.decks[seat].pop());
+          else if (m.decks[other].length > 0) m.hands[seat].push(m.decks[other].pop());
+        }
+      }
+
+      function recycleToOpponentDeck(card, fromSeat) {
+        const m = app.match;
+        const target = fromSeat === 1 ? 2 : 1;
+        m
